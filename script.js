@@ -35,13 +35,13 @@ const Storage = (() => {
 ================================================================ */
 const DEFAULT_CONFIG = {
   heading: "You're formally invited.",
-  intro1: "You're Invited",
+  intro1: "You're Invited to",
   intro2: "My Birthday",
   day: 'Tuesday',
   dateFull: '11 / 08 / 2026',
   targetISO: '2026-08-11T18:00:00',
-  time: 'To Be Decided',
-  venue: 'To Be Decided',
+  time: '6 PM',
+  venue: 'Zero Degree On The Hill',
   dressNote: 'Wear any colour — except',
   colors: { electric: '#3e6bff', cyan: '#5ee7ff', navy: '#0a0f22' },
   animSpeed: 1,
@@ -49,13 +49,13 @@ const DEFAULT_CONFIG = {
   fx: { particles: true, aurora: true, cursor: true },
   quiz: [
     {
-      q: 'What is my birthday?',
-      options: ['11 August', '8 August', '10 August', '12 August'],
+      q: 'When is my birthday?',
+      options: ['11/08/2007', '08/08/2007', '10/08/2007', '12/08/2007'],
       correct: 0
     },
     {
       q: 'What is my actual name?',
-      options: ['OPTION A', 'OPTION B', 'OPTION C', 'OPTION D'],
+      options: ['Kanishk only', 'Krishna', 'Krish', 'None of the above'],
       correct: 0
     },
     {
