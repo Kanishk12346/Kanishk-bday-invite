@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>You're Invited — 11.08.2026</title>
+<meta name="description" content="An exclusive digital invitation." />
+
+<!-- ============ FONTS ============ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     PERSISTENT AMBIENT LAYER — canvas particles, aurora, noise
+============================================================ -->
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true">
+  <span class="aurora-blob a1"></span>
+  <span class="aurora-blob a2"></span>
+  <span class="aurora-blob a3"></span>
+</div>
+<div class="noise-overlay" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+<!-- Custom cursor -->
+<div class="custom-cursor" id="custom-cursor" aria-hidden="true">
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+</div>
+
+<!-- Floating scene progress indicators -->
+<nav class="scene-nav" id="scene-nav" aria-hidden="true">
+  <span class="scene-dot" data-scene="loader"></span>
+  <span class="scene-dot" data-scene="name"></span>
+  <span class="scene-dot" data-scene="quiz"></span>
+  <span class="scene-dot" data-scene="invitation"></span>
+  <span class="scene-dot" data-scene="message"></span>
+  <span class="scene-dot" data-scene="thankyou"></span>
+</nav>
+
+<!-- Logo mark — click x5 opens dev mode -->
+<div class="brand-mark" id="brand-mark" tabindex="0" aria-label="Brand mark">
+  <svg viewBox="0 0 40 40" width="26" height="26">
+    <polygon points="20,2 36,20 20,38 4,20" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    <polygon points="20,11 29,20 20,29 11,20" fill="currentColor"/>
+  </svg>
+</div>
+
+<!-- Ambient sound toggle -->
+<button class="sound-toggle" id="sound-toggle" aria-pressed="false" aria-label="Toggle ambient sound">
+  <svg viewBox="0 0 24 24" width="18" height="18" id="sound-icon">
+    <path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/>
+    <path class="sound-wave" d="M16 8a6 6 0 0 1 0 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </svg>
+</button>
+
+<!-- ============================================================
+     PORTAL TRANSITION OVERLAY (used between every scene change)
+============================================================ -->
+<div class="portal-overlay" id="portal-overlay" aria-hidden="true">
+  <div class="portal-ring"></div>
+  <div class="portal-shards" id="portal-shards"></div>
+  <div class="portal-flare"></div>
+</div>
+
+<!-- ============================================================
+     MAIN STAGE — all scenes live here, one active at a time
+============================================================ -->
+<main id="stage">
+
+  <!-- ---------------- SCENE 0 — CINEMATIC INTRO / LOADER ---------------- -->
+  <section class="scene active" id="scene-loader" data-scene="loader">
+    <div class="loader-wrap">
+      <div class="loader-ring">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(120,170,255,0.14)" stroke-width="1"/>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="url(#loaderGrad)" stroke-width="1.6"
+                  stroke-linecap="round" id="loader-progress-circle" stroke-dasharray="339" stroke-dashoffset="339"/>
+          <defs>
+            <linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5EE7FF"/>
+              <stop offset="100%" stop-color="#3E6BFF"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="loader-percent" id="loader-percent">0</span>
+      </div>
+      <p class="loader-label">PREPARING YOUR INVITATION</p>
+    </div>
+
+    <div class="intro-copy" id="intro-copy" aria-hidden="true">
+      <h1 class="intro-line" data-line="1">You're&nbsp;Invited</h1>
+      <h1 class="intro-line" data-line="2">My&nbsp;Birthday</h1>
+      <h1 class="intro-line intro-date" data-line="3">11&nbsp;•&nbsp;08&nbsp;•&nbsp;2026</h1>
+      <button class="btn-ghost intro-enter" id="btn-enter">
+        <span>Enter Experience</span>
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------------- SCENE 1 — NAME ENTRY ---------------- -->
+  <section class="scene" id="scene-name" data-scene="name">
+    <div class="glass-panel name-panel reveal-up">
+      <p class="eyebrow">Before we begin&hellip;</p>
+      <h2 class="scene-title">Please enter your name.</h2>
+      <div class="input-field">
+        <input type="text" id="visitor-name" placeholder=" " autocomplete="off" maxlength="40" />
+        <label for="visitor-name">Your name</label>
+        <span class="input-glow"></span>
+      </div>
+      <button class="btn-primary magnetic" id="btn-name-continue" disabled>
+        <span>Continue</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------------- SCENE 2 — ACCESS VERIFICATION (QUIZ) ---------------- -->
+  <section class="scene" id="scene-quiz" data-scene="quiz">
+    <div class="glass-panel quiz-panel reveal-up">
+      <p class="eyebrow">Access Verification</p>
+      <h2 class="scene-title">Let's see how well you know me.</h2>
+
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar" id="quiz-progress-bar"></div>
+      </div>
+
+      <div class="quiz-body" id="quiz-body"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ---------------- SCENE 3 — MAIN INVITATION ---------------- -->
+  <section class="scene" id="scene-invitation" data-scene="invitation">
+    <div class="invitation-scroll">
+
+      <div class="glass-panel invitation-card reveal-up">
+        <p class="eyebrow" id="invite-greeting">Access Granted</p>
+        <h2 class="invitation-heading" id="invitation-heading">You're formally invited.</h2>
+
+        <div class="invite-grid">
+          <div class="invite-item">
+            <span class="invite-label">Date</span>
+            <span class="invite-value" id="invite-date-day">Tuesday</span>
+            <span class="invite-value-sub" id="invite-date-full">11 / 08 / 2026</span>
+          </div>
+          <div class="invite-item">
+            <span class="invite-label">Time</span>
+            <span class="invite-value" id="invite-time">To Be Decided</span>
+          </div>
+          <div class="invite-item">
+            <span class="invite-label">Venue</span>
+            <span class="invite-value" id="invite-venue">To Be Decided</span>
+          </div>
+        </div>
+
+        <div class="dress-code">
+          <span class="invite-label">Dress Code</span>
+          <p class="dress-copy">Wear <strong>any colour</strong> — except</p>
+          <div class="dress-swatches">
+            <div class="swatch forbidden" style="--sw:#ffffff;">
+              <span class="swatch-x">✕</span><small>White</small>
+            </div>
+            <div class="swatch forbidden" style="--sw:#0a0a0a;">
+              <span class="swatch-x">✕</span><small>Black</small>
+            </div>
+            <div class="swatch" style="--sw:#3E6BFF;"><small>Blue</small></div>
+            <div class="swatch" style="--sw:#5EE7FF;"><small>Cyan</small></div>
+            <div class="swatch" style="--sw:#C084FC;"><small>Purple</small></div>
+            <div class="swatch" style="--sw:#FF6B6B;"><small>Red</small></div>
+            <div class="swatch" style="--sw:#FFD166;"><small>Gold</small></div>
+            <div class="swatch" style="--sw:#4ADE80;"><small>Green</small></div>
+          </div>
+        </div>
+
+        <div class="invite-actions">
+          <button class="btn-primary magnetic" id="btn-add-calendar">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 2v3M17 2v3M3.5 9h17M5 5h14a1.5 1.5 0 0 1 1.5 1.5V19A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6.5A1.5 1.5 0 0 1 5 5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Add to Calendar</span>
+          </button>
+          <button class="btn-ghost magnetic" id="btn-show-qr">
+            <span>Venue QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN -->
+      <div class="glass-panel countdown-panel reveal-up">
+        <p class="eyebrow">Countdown</p>
+        <h3 class="scene-subtitle">Until 11 August 2026</h3>
+        <div class="flip-clock" id="flip-clock">
+          <div class="flip-unit" data-unit="days">
+            <div class="flip-digits" data-digits="2"></div>
+            <span class="flip-caption">Days</span>
+          </div>
+          <div class="flip-unit" data-unit="hours">
+            <div class="flip-digits" data-digits="2"></div>
+            <span class="flip-caption">Hours</span>
+          </div>
+          <div class="flip-unit" data-unit="minutes">
+            <div class="flip-digits" data-digits="2"></div>
+            <span class="flip-caption">Minutes</span>
+          </div>
+          <div class="flip-unit" data-unit="seconds">
+            <div class="flip-digits" data-digits="2"></div>
+            <span class="flip-caption">Seconds</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary magnetic scroll-continue" id="btn-to-message">
+        <span>Leave a Message</span>
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------------- SCENE 4 — VISITOR MESSAGE ---------------- -->
+  <section class="scene" id="scene-message" data-scene="message">
+    <div class="glass-panel message-panel reveal-up">
+      <p class="eyebrow">Before You Go&hellip;</p>
+      <h2 class="scene-title">Leave something special for me.</h2>
+      <div class="input-field textarea-field">
+        <textarea id="visitor-message" placeholder=" " maxlength="400" rows="4"></textarea>
+        <label for="visitor-message">Your message</label>
+        <span class="input-glow"></span>
+      </div>
+      <button class="btn-primary magnetic" id="btn-send-wishes">
+        <span>Send Wishes</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------------- SCENE 5 — THANK YOU ---------------- -->
+  <section class="scene" id="scene-thankyou" data-scene="thankyou">
+    <div class="thankyou-copy">
+      <p class="eyebrow">Thank You</p>
+      <h1 class="thankyou-title">See You On<br/><span class="chrome-text">11.08.2026</span></h1>
+      <p class="thankyou-sub" id="thankyou-name-line"></p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     QR MODAL
+============================================================ -->
+<div class="modal" id="qr-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="qr-modal"></div>
+  <div class="glass-panel modal-card">
+    <button class="modal-close" data-close="qr-modal">✕</button>
+    <p class="eyebrow">Venue Location</p>
+    <div class="qr-placeholder">
+      <svg viewBox="0 0 100 100" width="140" height="140">
+        <rect width="100" height="100" fill="none"/>
+        <g fill="currentColor">
+          <rect x="6" y="6" width="24" height="24"/><rect x="12" y="12" width="12" height="12" fill="#050912"/>
+          <rect x="70" y="6" width="24" height="24"/><rect x="76" y="12" width="12" height="12" fill="#050912"/>
+          <rect x="6" y="70" width="24" height="24"/><rect x="12" y="76" width="12" height="12" fill="#050912"/>
+          <rect x="38" y="6" width="6" height="6"/><rect x="50" y="6" width="6" height="6"/><rect x="38" y="18" width="6" height="6"/>
+          <rect x="58" y="18" width="6" height="6"/><rect x="38" y="38" width="6" height="6"/><rect x="50" y="38" width="6" height="6"/>
+          <rect x="62" y="38" width="6" height="6"/><rect x="74" y="38" width="6" height="6"/><rect x="38" y="50" width="6" height="6"/>
+          <rect x="50" y="50" width="6" height="6"/><rect x="86" y="50" width="6" height="6"/><rect x="38" y="62" width="6" height="6"/>
+          <rect x="62" y="62" width="6" height="6"/><rect x="74" y="62" width="6" height="6"/><rect x="50" y="74" width="6" height="6"/>
+          <rect x="62" y="74" width="6" height="6"/><rect x="86" y="74" width="6" height="6"/><rect x="38" y="86" width="6" height="6"/>
+          <rect x="50" y="86" width="6" height="6"/><rect x="74" y="86" width="6" height="6"/>
+        </g>
+      </svg>
+    </div>
+    <p class="qr-caption">Location to be revealed closer to the date.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     DEVELOPER DASHBOARD
+============================================================ -->
+<div class="modal dev-modal" id="dev-password-modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="dev-password-modal"></div>
+  <div class="glass-panel modal-card dev-password-card">
+    <button class="modal-close" data-close="dev-password-modal">✕</button>
+    <p class="eyebrow">Restricted Access</p>
+    <h3 class="scene-subtitle">Developer Mode</h3>
+    <div class="input-field">
+      <input type="password" id="dev-password-input" placeholder=" " autocomplete="off"/>
+      <label for="dev-password-input">Password</label>
+      <span class="input-glow"></span>
+    </div>
+    <p class="dev-error" id="dev-password-error">Incorrect password.</p>
+    <button class="btn-primary magnetic" id="dev-password-submit"><span>Unlock</span></button>
+  </div>
+</div>
+
+<div class="dev-dashboard" id="dev-dashboard" aria-hidden="true">
+  <div class="dev-dashboard-inner">
+    <header class="dev-header">
+      <h3>Developer Dashboard</h3>
+      <button class="btn-ghost" id="dev-close">Close</button>
+    </header>
+
+    <div class="dev-grid">
+
+      <section class="dev-section">
+        <h4>Event Details</h4>
+        <label>Invitation Heading<input type="text" id="dev-heading" /></label>
+        <label>Intro Text (line 1)<input type="text" id="dev-intro1" /></label>
+        <label>Intro Text (line 2)<input type="text" id="dev-intro2" /></label>
+        <label>Date Label (weekday)<input type="text" id="dev-day" /></label>
+        <label>Date (dd/mm/yyyy)<input type="text" id="dev-datefull" /></label>
+        <label>Countdown Target (ISO)<input type="text" id="dev-target" placeholder="2026-08-11T18:00:00"/></label>
+        <label>Time<input type="text" id="dev-time" /></label>
+        <label>Venue<input type="text" id="dev-venue" /></label>
+        <label>Dress Code Note<input type="text" id="dev-dress" /></label>
+      </section>
+
+      <section class="dev-section">
+        <h4>Theme</h4>
+        <label>Electric Blue<input type="color" id="dev-color-electric" /></label>
+        <label>Cyan Accent<input type="color" id="dev-color-cyan" /></label>
+        <label>Deep Navy<input type="color" id="dev-color-navy" /></label>
+        <label>Animation Speed
+          <select id="dev-anim-speed">
+            <option value="0.6">Fast</option>
+            <option value="1">Normal</option>
+            <option value="1.6">Slow / Cinematic</option>
+          </select>
+        </label>
+        <label>Particle Density
+          <input type="range" id="dev-particle-density" min="10" max="140" step="5"/>
+        </label>
+        <label class="dev-checkbox"><input type="checkbox" id="dev-fx-particles"/> Particles Enabled</label>
+        <label class="dev-checkbox"><input type="checkbox" id="dev-fx-aurora"/> Aurora Enabled</label>
+        <label class="dev-checkbox"><input type="checkbox" id="dev-fx-cursor"/> Custom Cursor Enabled</label>
+      </section>
+
+      <section class="dev-section dev-section-wide">
+        <h4>Quiz Questions</h4>
+        <div id="dev-quiz-editor"><!-- injected --></div>
+      </section>
+
+      <section class="dev-section dev-section-wide">
+        <h4>Visitors</h4>
+        <div class="dev-actions-row">
+          <button class="btn-ghost" id="dev-view-visitors">View All Visitors</button>
+          <button class="btn-ghost" id="dev-export-json">Export JSON</button>
+          <button class="btn-ghost" id="dev-download-data">Download Data</button>
+          <button class="btn-ghost dev-danger" id="dev-clear-visitors">Clear Visitor Data</button>
+        </div>
+        <div id="dev-visitor-list" class="dev-visitor-list"></div>
+      </section>
+
+    </div>
+
+    <footer class="dev-footer">
+      <button class="btn-ghost" id="dev-reset">Reset to Defaults</button>
+      <button class="btn-ghost" id="dev-preview">Preview From Start</button>
+      <button class="btn-primary" id="dev-save"><span>Save Changes</span></button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
